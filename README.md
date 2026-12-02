@@ -112,6 +112,55 @@ Verify preset selection, custom editing, cancellation, error handling, expiratio
 notification pausing, deletion, and account preference saves. Check Foundation and
 Wiblio on desktop and mobile in both light and dark palettes.
 
+### Root lint and nested toolchains
+
+This component pins ESLint 9.39.2 with `@discourse/lint-configs` 2.37.2. The
+Discourse checkout uses ESLint 10.6.0 with lint-configs 3.2.0. ESLint 10
+[looks up configuration from each target file](https://eslint.org/docs/latest/use/migrate-to-10.0.0#new-configuration-file-lookup-algorithm),
+so a root invocation can load this component's configuration and Babel 7 parser
+while still running ESLint 10. That combination crashes with
+`scopeManager.addGlobals is not a function`. The same files pass with the
+component's own ESLint 9 installation; sampled core JavaScript and GJS files pass
+with the root toolchain.
+
+Run the component's own `pnpm lint` from this directory. If a standalone pnpm
+binary reports Node 20 despite `node --version` showing Node 22, use a Node-based
+pnpm installation with Node 22 or newer. The standalone binary can use a different
+runtime for its engine checks. With mise, keep the required pnpm version while
+switching to its Node-based distribution:
+
+```sh
+mise use --global --remove pnpm npm:pnpm@10.28.0
+```
+
+Start a new terminal to refresh PATH, or run the component lint immediately from
+Discourse's root with:
+
+```sh
+mise exec -- pnpm --dir themes/wiblio-status-update lint
+```
+
+To run the individual checks with the installed component tools and the Node
+version on PATH, use these commands from Discourse's root:
+
+```sh
+pnpm --dir themes/wiblio-status-update exec eslint --no-cache javascripts test
+pnpm --dir themes/wiblio-status-update exec ember-template-lint '{javascripts,test}/**/*.gjs'
+pnpm --dir themes/wiblio-status-update exec stylelint 'common/**/*.scss'
+pnpm --dir themes/wiblio-status-update exec prettier . --check
+```
+
+To check against Discourse's newer rules instead, explicitly select its root
+configuration:
+
+```sh
+pnpm exec eslint --no-cache --config ./eslint.config.mjs themes/wiblio-status-update/javascripts themes/wiblio-status-update/test
+```
+
+This avoids the parser crash but can report additional findings from the newer
+rules. The root `bin/lint` currently delegates independent plugin directories to
+their own tools, but does not do the same for independent theme directories.
+
 ## Validation on 2026-11-16
 
 - All 35 tests passed: 20 status acceptance tests and 15
@@ -131,9 +180,10 @@ Wiblio on desktop and mobile in both light and dark palettes.
   wrapping, selected state, editing, saving, reopening, and browser errors.
   Live checks intercepted status writes so the test account's stored status was
   not changed.
-- Root `bin/lint --fix` was attempted. Its ESLint 10.6.0/parser combination fails
-  with `scopeManager.addGlobals is not a function`; the component's pinned
-  ESLint 9.39.2 toolchain passed instead.
+- Root `bin/lint --fix` was attempted. ESLint 10.6.0 loads the component's ESLint 9
+  configuration and crashes with `scopeManager.addGlobals is not a function`.
+  The component's pinned ESLint 9.39.2 toolchain passed instead.
+  See "Root lint and nested toolchains" for the diagnosis and commands.
 
 ## Files
 
