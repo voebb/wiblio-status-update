@@ -81,6 +81,11 @@ module("Integration | Component | StatusPresetEditor", function (hooks) {
       .doesNotExist("there is no separate editor page button");
     assert.dom(INPUT).hasValue("", "the composer starts empty");
     assert.dom(CONFIRM).isDisabled("an empty pair cannot be added");
+    assert.strictEqual(
+      find(`${EDITOR} form`).parentElement.closest("form"),
+      null,
+      "adding a preset uses a separate form from saving the setting"
+    );
   });
 
   test("leaves another component's setting with the same name unchanged", async function (assert) {

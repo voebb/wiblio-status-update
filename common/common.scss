@@ -52,6 +52,10 @@
   }
 }
 
+form:has(.wiblio-status-setting-placeholder) {
+  display: none;
+}
+
 .wiblio-status-preset-editor {
   width: 100%;
   max-width: 40em;

@@ -85,6 +85,10 @@ the edit-page button and resolved input only for this component's `status_preset
 setting, identified by the model's theme ID and its registered settings object.
 Other components and settings retain the core editor. The schema and settings
 endpoint remain unchanged, including server validation and admin authorization.
+On Discourse versions that render every settings row with FormKit, the component
+replaces the input through a custom field type and renders the inline editor
+through the settings outlet. The preset form remains separate from the form that
+saves the setting.
 The composer uses a FormKit custom control with the same emoji picker and default
 emoji as personal status editing. It deliberately does not autofocus on page load.
 The dialog reuses this combined emoji/text control and focuses it on opening.
