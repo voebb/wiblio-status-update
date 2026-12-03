@@ -1,7 +1,7 @@
 import Service, { service } from "@ember/service";
 import { settings } from "virtual:theme";
 import KeyValueStore from "discourse/lib/key-value-store";
-import { normalizeStatus, sameStatus, statusKey } from "../lib/status-pair";
+import { normalizeStatus, sameStatus, statusKey } from "../lib/status-pair.js";
 
 const HISTORY_LIMIT = 50;
 

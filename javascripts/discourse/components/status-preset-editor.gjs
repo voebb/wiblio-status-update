@@ -6,14 +6,17 @@ import { action } from "@ember/object";
 import { service } from "@ember/service";
 import { themePrefix } from "virtual:theme";
 import Form from "discourse/components/form";
-import { eq, not, or } from "discourse/truth-helpers";
 import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dEmoji from "discourse/ui-kit/helpers/d-emoji";
 import dIcon from "discourse/ui-kit/helpers/d-icon";
 import { i18n } from "discourse-i18n";
-import { normalizeStatus, sameStatus } from "../lib/status-pair";
-import StatusPresetInput from "./status-preset-input";
+import { normalizeStatus, sameStatus } from "../lib/status-pair.js";
+import StatusPresetInput from "./status-preset-input.gjs";
+
+function isSamePreset(preset, otherPreset) {
+  return preset === otherPreset;
+}
 
 export default class StatusPresetEditor extends Component {
   @service a11y;
@@ -200,37 +203,37 @@ export default class StatusPresetEditor extends Component {
     <div class="wiblio-status-preset-editor" ...attributes>
       {{#if this.presets.length}}
         <ul
-          class="wiblio-status-preset-editor__list"
           aria-label={{i18n (themePrefix "wiblio_status_update.editor.title")}}
+          class="wiblio-status-preset-editor__list"
         >
           {{#each this.presets key="@identity" as |preset|}}
             <li
+              class={{dConcatClass
+                "wiblio-status-preset-editor__item"
+                (if (isSamePreset this.editingPreset preset) "is-selected")
+                (if (isSamePreset this.draggedPreset preset) "is-dragging")
+                (if
+                  (isSamePreset this.dropTarget preset)
+                  (if this.dropAfter "is-drop-after" "is-drop-before")
+                )
+              }}
+              draggable={{if @disabled "false" "true"}}
               {{on "dragstart" (fn this.dragStart preset)}}
               {{on "dragover" (fn this.dragOver preset)}}
               {{on "drop" (fn this.dropPreset preset)}}
               {{on "dragend" this.dragEnd}}
-              draggable={{if @disabled "false" "true"}}
-              class={{dConcatClass
-                "wiblio-status-preset-editor__item"
-                (if (eq this.editingPreset preset) "is-selected")
-                (if (eq this.draggedPreset preset) "is-dragging")
-                (if
-                  (eq this.dropTarget preset)
-                  (if this.dropAfter "is-drop-after" "is-drop-before")
-                )
-              }}
             >
               <button
-                {{on "click" (fn this.editPreset preset)}}
-                type="button"
-                class="wiblio-status-preset-editor__preset"
-                disabled={{@disabled}}
                 aria-pressed={{if
-                  (eq this.editingPreset preset)
+                  (isSamePreset this.editingPreset preset)
                   "true"
                   "false"
                 }}
+                class="wiblio-status-preset-editor__preset"
+                disabled={{@disabled}}
                 title={{i18n (themePrefix "wiblio_status_update.editor.edit")}}
+                type="button"
+                {{on "click" (fn this.editPreset preset)}}
               >
                 <span aria-hidden="true">{{dEmoji preset.emoji}}</span>
                 <span
@@ -238,14 +241,14 @@ export default class StatusPresetEditor extends Component {
                 >{{preset.label}}</span>
               </button>
               <DButton
-                @icon="xmark"
+                class="btn-transparent wiblio-status-preset-editor__remove"
                 @action={{fn this.removePreset preset}}
                 @disabled={{@disabled}}
+                @icon="xmark"
                 @translatedTitle={{i18n
                   (themePrefix "wiblio_status_update.editor.remove")
                   label=preset.label
                 }}
-                class="btn-transparent wiblio-status-preset-editor__remove"
               />
             </li>
           {{/each}}
@@ -254,41 +257,38 @@ export default class StatusPresetEditor extends Component {
 
       {{#each (array this.formData) as |formData|}}
         <Form
+          class="wiblio-status-preset-editor__form"
           @data={{formData}}
           @onSubmit={{this.confirmPreset}}
-          class="wiblio-status-preset-editor__form"
           as |form draft|
         >
           <div class="wiblio-status-preset-editor__composer">
             <form.Field
+              class="wiblio-status-preset-editor__field"
+              @disabled={{@disabled}}
+              @format="max"
               @name="status"
+              @showOptional={{false}}
+              @showTitle={{false}}
               @title={{i18n
                 (themePrefix "wiblio_status_update.editor.status_text")
               }}
               @type="custom"
-              @format="max"
-              @showTitle={{false}}
-              @showOptional={{false}}
-              @disabled={{@disabled}}
               @validate={{this.validateStatus}}
-              class="wiblio-status-preset-editor__field"
               as |field|
             >
               <field.Control>
                 <StatusPresetInput
-                  @id={{field.id}}
-                  @status={{field.value}}
-                  @onChange={{field.set}}
+                  @describedBy={{field.describedBy}}
                   @disabled={{@disabled}}
                   @error={{field.error}}
-                  @describedBy={{field.describedBy}}
+                  @id={{field.id}}
+                  @onChange={{field.set}}
+                  @status={{field.value}}
                 />
               </field.Control>
             </form.Field>
             <button
-              type="submit"
-              disabled={{or @disabled (not (normalizeStatus draft.status))}}
-              class="btn btn-primary btn-icon no-text wiblio-status-preset-editor__confirm"
               aria-label={{i18n
                 (themePrefix
                   (if
@@ -298,6 +298,8 @@ export default class StatusPresetEditor extends Component {
                   )
                 )
               }}
+              class="btn btn-primary btn-icon no-text wiblio-status-preset-editor__confirm"
+              disabled={{if (normalizeStatus draft.status) @disabled true}}
               title={{i18n
                 (themePrefix
                   (if
@@ -307,6 +309,7 @@ export default class StatusPresetEditor extends Component {
                   )
                 )
               }}
+              type="submit"
             >
               {{dIcon (if this.isEditing "check" "plus")}}
             </button>
@@ -317,23 +320,23 @@ export default class StatusPresetEditor extends Component {
       {{#if this.isEditing}}
         <div class="wiblio-status-preset-editor__edit-actions">
           <DButton
+            class="btn-default wiblio-status-preset-editor__move-before"
+            @action={{fn this.moveSelected -1}}
+            @disabled={{if @disabled true this.firstSelected}}
             @icon="chevron-left"
             @title={{themePrefix "wiblio_status_update.editor.move_before"}}
-            @action={{fn this.moveSelected -1}}
-            @disabled={{or @disabled this.firstSelected}}
-            class="btn-default wiblio-status-preset-editor__move-before"
           />
           <DButton
+            class="btn-default wiblio-status-preset-editor__move-after"
+            @action={{fn this.moveSelected 1}}
+            @disabled={{if @disabled true this.lastSelected}}
             @icon="chevron-right"
             @title={{themePrefix "wiblio_status_update.editor.move_after"}}
-            @action={{fn this.moveSelected 1}}
-            @disabled={{or @disabled this.lastSelected}}
-            class="btn-default wiblio-status-preset-editor__move-after"
           />
           <DButton
-            @label="cancel"
-            @action={{this.cancelEdit}}
             class="btn-transparent"
+            @action={{this.cancelEdit}}
+            @label="cancel"
           />
         </div>
       {{/if}}

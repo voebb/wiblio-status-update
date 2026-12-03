@@ -4,8 +4,17 @@ on:
   push:
     branches:
       - main
+      - d-compat/2026.7
   pull_request:
 
 jobs:
-  ci:
+  latest:
+    if: github.ref_name != 'd-compat/2026.7' && github.base_ref != 'd-compat/2026.7'
     uses: discourse/.github/.github/workflows/discourse-theme.yml@v1
+    with:
+      core_ref: latest
+
+  release-2026-7:
+    uses: discourse/.github/.github/workflows/discourse-theme.yml@v1
+    with:
+      core_ref: release/2026.7

@@ -17,10 +17,10 @@ export default class StatusHistorySetting extends Component {
   <template>
     <label class="checkbox-label wiblio-status-history-setting" ...attributes>
       <input
-        {{on "input" this.toggle}}
-        type="checkbox"
         checked={{this.enabled}}
         disabled={{@disabled}}
+        type="checkbox"
+        {{on "input" this.toggle}}
       />
       <span>{{i18n
           (themePrefix "wiblio_status_update.remember_history")

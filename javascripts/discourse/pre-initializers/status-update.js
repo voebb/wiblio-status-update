@@ -1,7 +1,8 @@
+import { action } from "@ember/object";
 import { getOwner } from "@ember/owner";
 import UserStatusModal from "discourse/components/modal/user-status";
 import { withPluginApi } from "discourse/lib/plugin-api";
-import StatusUpdateModal from "../components/modal/status-update";
+import StatusUpdateModal from "../components/modal/status-update.gjs";
 
 export default {
   name: "wiblio-status-update",
@@ -49,17 +50,23 @@ export default {
       );
 
       api.modifyClass(
-        "model:user",
+        "controller:preferences/account",
         (Superclass) =>
           class extends Superclass {
-            async save(fields) {
-              const status = { ...this.status };
+            @action
+            async save() {
+              const userId = this.model.id;
+              const status = { ...this.newStatus };
+              const savesStatus = this.saveAttrNames.includes("status");
               const result = await super.save(...arguments);
-              if (!fields || fields.includes("status")) {
+
+              // Core resolves with true on success and displays failures itself.
+              if (result === true && savesStatus) {
                 getOwner(this)
                   .lookup("service:wiblio-status-history")
-                  .commitPending(this.id, status);
+                  .commitPending(userId, status);
               }
+
               return result;
             }
           }

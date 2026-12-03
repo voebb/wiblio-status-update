@@ -70,13 +70,15 @@ substitute only `UserStatusModal`. Its modal subclasses the core modal and reuse
 its state, actions, emoji picker, time picker, and model callbacks. The template
 adds suggestions while retaining the core controls. Other modals pass through.
 
-A second extension of `model:user.save` commits staged account-preference history
-only after a successful save containing the matching status for the current user.
-It does not change the request or the model's return value.
+A second extension of `controller:preferences/account.save` commits staged
+account-preference history only after that page reports a successful save with
+the matching status for the current user. It does not change the request or the
+action's return value.
 
-These depend on core's modal template, callback contract, and user save API. Check
-both status entry points after Discourse updates. When core gains a suitable
-outlet, migrate the suggestions there and remove the modal substitution.
+These depend on core's modal template, callback contract, and account-preferences
+save action. Check both status entry points after Discourse updates. When core
+gains a suitable outlet, migrate the suggestions there and remove the modal
+substitution.
 
 The preset editor narrowly extends `component:theme-setting-editor`. It replaces
 the edit-page button and resolved input only for this component's `status_presets`
@@ -98,6 +100,14 @@ the core object editor remains the fallback otherwise.
 Styles live in `common/common.scss`, use Discourse's runtime CSS variables and
 button styles, and are limited to the component's own BEM classes. Buttons wrap
 to fit narrow viewports and expose the selected state through `aria-pressed`.
+
+## Discourse compatibility
+
+The default branch targets Discourse `latest`. CI checks the default branch
+against both `latest` and `release/2026.7`. Keep the snapshot for the 2026.7
+release series on `d-compat/2026.7`, which CI checks against `release/2026.7`.
+Discourse selects that branch for 2026.7.x after it is published, provided the
+component installation follows the repository's default branch.
 
 ## Development
 

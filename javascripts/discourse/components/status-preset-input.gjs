@@ -24,37 +24,37 @@ export default class StatusPresetInput extends Component {
   <template>
     <div class="wiblio-status-preset-input" ...attributes>
       <EmojiPicker
-        @emoji={{@status.emoji}}
-        @didSelectEmoji={{this.selectEmoji}}
         @btnClass="btn-emoji btn-transparent"
-        @modalForMobile={{false}}
         @context={{if @context @context "wiblio-status-presets"}}
-        @inline={{true}}
+        @didSelectEmoji={{this.selectEmoji}}
         @disabled={{@disabled}}
+        @emoji={{@status.emoji}}
+        @inline={{true}}
+        @modalForMobile={{false}}
       />
       <input
-        {{on "input" this.updateDescription}}
-        {{(if @autofocus dAutoFocus)}}
-        id={{@id}}
-        value={{@status.description}}
-        type="text"
-        maxlength="100"
-        autocomplete="off"
-        disabled={{@disabled}}
-        aria-invalid={{if @error "true"}}
         aria-describedby={{@describedBy}}
+        aria-invalid={{if @error "true"}}
         aria-label={{i18n
           (themePrefix "wiblio_status_update.editor.status_text")
         }}
+        autocomplete="off"
+        class={{dConcatClass
+          "wiblio-status-preset-input__description"
+          @inputClass
+        }}
+        disabled={{@disabled}}
+        id={{@id}}
+        maxlength="100"
         placeholder={{if
           @placeholder
           @placeholder
           (i18n (themePrefix "wiblio_status_update.editor.status_text"))
         }}
-        class={{dConcatClass
-          "wiblio-status-preset-input__description"
-          @inputClass
-        }}
+        type="text"
+        value={{@status.description}}
+        {{on "input" this.updateDescription}}
+        {{(if @autofocus dAutoFocus)}}
       />
     </div>
   </template>

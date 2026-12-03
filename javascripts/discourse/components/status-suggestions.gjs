@@ -9,7 +9,7 @@ import DButton from "discourse/ui-kit/d-button";
 import dConcatClass from "discourse/ui-kit/helpers/d-concat-class";
 import dEmoji from "discourse/ui-kit/helpers/d-emoji";
 import { i18n } from "discourse-i18n";
-import { normalizeStatus, sameStatus, statusKey } from "../lib/status-pair";
+import { normalizeStatus, sameStatus, statusKey } from "../lib/status-pair.js";
 
 export default class StatusSuggestions extends Component {
   @service wiblioStatusHistory;
@@ -85,32 +85,32 @@ export default class StatusSuggestions extends Component {
     <div class="wiblio-status-suggestions" ...attributes>
       {{#each this.sections key="id" as |group|}}
         <section
-          class="wiblio-status-suggestions__section"
           aria-label={{group.title}}
+          class="wiblio-status-suggestions__section"
           data-status-section={{group.id}}
         >
           <div class="wiblio-status-suggestions__header">
             <h2 class="wiblio-status-suggestions__heading">{{group.title}}</h2>
             {{#if group.canClearHistory}}
               <DButton
+                class="wiblio-status-suggestions__clear"
+                @action={{this.clearHistory}}
                 @display="link"
                 @label={{themePrefix "wiblio_status_update.clear_history"}}
-                @action={{this.clearHistory}}
-                class="wiblio-status-suggestions__clear"
               />
             {{/if}}
           </div>
           <div class="wiblio-status-suggestions__choices">
             {{#each group.statuses as |status|}}
               <button
-                {{on "click" (fn this.selectStatus status)}}
-                type="button"
                 aria-pressed={{if (sameStatus status @status) "true" "false"}}
                 class={{dConcatClass
                   "btn btn-default wiblio-status-suggestions__button"
                   (if (sameStatus status @status) "is-selected")
                 }}
                 data-status-emoji={{status.emoji}}
+                type="button"
+                {{on "click" (fn this.selectStatus status)}}
               >
                 <span aria-hidden="true">{{dEmoji status.emoji}}</span>
                 <span class="wiblio-status-suggestions__label">
