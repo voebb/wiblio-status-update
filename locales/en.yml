@@ -17,7 +17,6 @@ en:
     remember_history: "Remember successfully saved statuses per user in their own browser and show personal suggestions."
     presets: "Choose a status"
     frequent: "Frequently used"
-    custom: "Your own status"
     clear_history: "Clear history"
     delete_status: "Delete status"
     editor:

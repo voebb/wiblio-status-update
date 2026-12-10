@@ -5,6 +5,7 @@ on:
     branches:
       - main
       - d-compat/2026.7
+      - "integration/*"
   pull_request:
 
 jobs:

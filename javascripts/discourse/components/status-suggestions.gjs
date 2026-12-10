@@ -70,12 +70,6 @@ export default class StatusSuggestions extends Component {
   }
 
   @action
-  selectStatus(status) {
-    this.args.status.emoji = status.emoji;
-    this.args.status.description = status.description;
-  }
-
-  @action
   clearHistory() {
     this.wiblioStatusHistory.clear();
     this.history = [];
@@ -110,7 +104,7 @@ export default class StatusSuggestions extends Component {
                 }}
                 data-status-emoji={{status.emoji}}
                 type="button"
-                {{on "click" (fn this.selectStatus status)}}
+                {{on "click" (fn @onSelect status)}}
               >
                 <span aria-hidden="true">{{dEmoji status.emoji}}</span>
                 <span class="wiblio-status-suggestions__label">

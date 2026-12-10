@@ -45,13 +45,6 @@
   }
 }
 
-.wiblio-status-update {
-  &__custom-heading {
-    margin-block: 0 0.5em;
-    font-size: var(--font-0);
-  }
-}
-
 form:has(.wiblio-status-setting-placeholder) {
   display: none;
 }

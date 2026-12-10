@@ -2,6 +2,7 @@ import { click, fillIn, findAll, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import { settings } from "virtual:theme";
 import DoNotDisturbModal from "discourse/components/modal/do-not-disturb";
+import UserStatusModal from "discourse/components/modal/user-status";
 import KeyValueStore from "discourse/lib/key-value-store";
 import pretender, { response } from "discourse/tests/helpers/create-pretender";
 import emojiPicker from "discourse/tests/helpers/emoji-picker-helper";
@@ -11,6 +12,8 @@ import {
 } from "discourse/tests/helpers/qunit-helpers";
 
 const MODAL = ".wiblio-status-update";
+const PREVIEW = `${MODAL} .user-card.--preview`;
+const HAS_STATUS_PREVIEW = "onEmojiSelected" in UserStatusModal.prototype;
 const PRESETS = '[data-status-section="presets"]';
 const FREQUENT = '[data-status-section="frequent"]';
 const CHOICE = ".wiblio-status-suggestions__button";
@@ -76,6 +79,45 @@ acceptance("Wiblio status update", function (needs) {
     server.put("/u/eviltrout.json", () => helper.response({ user: {} }));
   });
 
+  test("the core status controls surround the preset and frequent suggestions", async function (assert) {
+    this.historyStore.setObject({
+      key: "history_v1_19",
+      value: [
+        { emoji: "heart", description: "Reading", count: 1, lastUsed: 1 },
+      ],
+    });
+    await visit("/latest");
+    await openStatus();
+
+    const sections = [
+      `${MODAL} .user-status-picker-wrap`,
+      PRESETS,
+      FREQUENT,
+      `${MODAL} .pause-notifications`,
+      `${MODAL} .control-group-remove-status`,
+    ];
+    if (HAS_STATUS_PREVIEW) {
+      sections.unshift(PREVIEW);
+      assert.dom(`${PREVIEW} .card-huge-avatar img.avatar`).exists();
+      assert.dom(MODAL).hasClass("--default-emoji");
+    }
+
+    const renderedSections = findAll(sections.join(", ")).map((element) =>
+      sections.find((section) => element.matches(section))
+    );
+    assert.deepEqual(renderedSections, sections, "sections appear in order");
+    assert.dom(".user-status-description").isFocused();
+
+    await click(`${FREQUENT} ${CHOICE}`);
+    if (HAS_STATUS_PREVIEW) {
+      assert.dom(`${PREVIEW} .user-status__description`).hasText("Reading");
+      assert
+        .dom(`${PREVIEW} .user-status img.emoji`)
+        .hasAttribute("alt", "heart");
+      assert.dom(MODAL).doesNotHaveClass("--default-emoji");
+    }
+  });
+
   test("shortcuts prefill an editable status without saving", async function (assert) {
     await visit("/latest");
     await openStatus();
@@ -95,6 +137,11 @@ acceptance("Wiblio status update", function (needs) {
     assert
       .dom(`${PRESETS} [data-status-emoji="hot_beverage"]`)
       .hasAttribute("aria-pressed", "true", "selection is accessible");
+    if (HAS_STATUS_PREVIEW) {
+      assert
+        .dom(`${PREVIEW} .user-status__description`)
+        .hasText(PAIR.description);
+    }
     assert.strictEqual(requests.length, 0, "selection does not send a request");
 
     await fillIn(".user-status-description", "Taking a longer break");

@@ -17,7 +17,6 @@ de:
     remember_history: "Erfolgreich gespeicherte Status pro Nutzer im jeweiligen Browser merken und persönliche Vorschläge anzeigen."
     presets: "Status auswählen"
     frequent: "Häufig verwendet"
-    custom: "Eigener Status"
     clear_history: "Verlauf löschen"
     delete_status: "Status löschen"
     editor:

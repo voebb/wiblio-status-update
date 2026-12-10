@@ -67,8 +67,10 @@ or full, normal status editing and fixed shortcuts continue to work.
 Core's status modal currently has no plugin outlet for shortcuts. The component
 therefore uses a narrowly scoped `modifyClass` extension of `service:modal` to
 substitute only `UserStatusModal`. Its modal subclasses the core modal and reuses
-its state, actions, emoji picker, time picker, and model callbacks. The template
-adds suggestions while retaining the core controls. Other modals pass through.
+its state, actions, status picker, time picker, and model callbacks. The template
+uses the core profile preview where available, with presets and frequently used
+statuses between the status picker and the core settings. Other modals pass
+through.
 
 A second extension of `controller:preferences/account.save` commits staged
 account-preference history only after that page reports a successful save with
@@ -91,7 +93,7 @@ through the settings outlet. The preset form remains separate from the form that
 saves the setting.
 The composer uses a FormKit custom control with the same emoji picker and default
 emoji as personal status editing. It deliberately does not autofocus on page load.
-The dialog reuses this combined emoji/text control and focuses it on opening.
+The status dialog uses the core status picker and its normal autofocus.
 FormKit's max format fills the available composer width. The object editor has
 its own setting type class so core's overridden-string background does not apply.
 Focus belongs to the combined wrapper, including when the emoji button is focused.
