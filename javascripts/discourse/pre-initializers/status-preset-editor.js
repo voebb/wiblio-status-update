@@ -2,8 +2,8 @@ import { settings, themePrefix } from "virtual:theme";
 import { withPluginApi } from "discourse/lib/plugin-api";
 import { getObjectForTheme } from "discourse/lib/theme-settings-store";
 import { i18n } from "discourse-i18n";
-import StatusHistorySetting from "../components/status-history-setting";
-import StatusPresetEditor from "../components/status-preset-editor";
+import StatusHistorySetting from "../components/status-history-setting.gjs";
+import StatusPresetEditor from "../components/status-preset-editor.gjs";
 
 export default {
   name: "wiblio-status-preset-editor",

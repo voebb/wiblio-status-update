@@ -60,11 +60,12 @@ APIs can fail during module loading. Choose and test the oldest supported core
 version before declaring it in metadata. The current reusable CI workflow
 defaults to core `latest`; it does not establish support for older releases.
 
-The modal substitution, copied modal template, inherited `_itsatrap` field, user
-save wrapper, and admin setting getters are identifiable maintenance seams. Their
-current contracts match the checked-out core. Recheck both status entry points
-and the admin editor after upgrades. An upstream status-modal outlet would allow
-the modal substitution and template copy to be removed.
+The modal substitution, copied modal template, inherited `_itsatrap` field,
+account-preferences save wrapper, and admin setting getters are identifiable
+maintenance seams. Their current contracts match the checked-out core. Recheck
+both status entry points and the admin editor after upgrades. An upstream
+status-modal outlet would allow the modal substitution and template copy to be
+removed.
 
 **Previous feedback.**
 

@@ -326,8 +326,9 @@ acceptance("Wiblio status update", function (needs) {
     assert
       .dom(".wiblio-status-suggestions__clear")
       .doesNotExist("history is empty");
-    assert.notOk(
-      this.historyStore.getObject("history_v1_19"),
+    assert.strictEqual(
+      this.historyStore.get("history_v1_19"),
+      undefined,
       "stored history is removed"
     );
   });

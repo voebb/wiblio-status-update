@@ -216,13 +216,13 @@ module("Integration | Component | StatusPresetEditor", function (hooks) {
     );
     assert
       .dom(INPUT)
+      .hasAttribute("aria-invalid", "true", "the input exposes its error state")
       .hasAttribute(
-        "aria-invalid",
-        "true",
-        "the input exposes its error state"
+        "aria-describedby",
+        /\S/,
+        "the input references its error message"
       );
     const errorId = find(INPUT).getAttribute("aria-describedby");
-    assert.ok(errorId, "the input references its error message");
     assert
       .dom(`#${errorId}`)
       .includesText(
