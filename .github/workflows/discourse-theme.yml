@@ -4,18 +4,52 @@ on:
   push:
     branches:
       - main
-      - d-compat/2026.7
       - "integration/*"
+      - "d-compat/*"
   pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      candidate_core:
+        required: true
+        type: string
+
+permissions:
+  contents: read
 
 jobs:
-  latest:
-    if: github.ref_name != 'd-compat/2026.7' && github.base_ref != 'd-compat/2026.7'
+  target:
+    runs-on: ubuntu-latest
+    outputs:
+      core: ${{ steps.select.outputs.core }}
+    steps:
+      - id: select
+        env:
+          TARGET: ${{ github.base_ref || github.ref_name }}
+          CANDIDATE: ${{ inputs.candidate_core }}
+        shell: bash
+        run: |
+          if [[ -n "$CANDIDATE" ]]; then
+            [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ ]] || exit 1
+            core="$CANDIDATE"
+          elif [[ "$TARGET" =~ ^d-compat/([0-9]{4}\.[0-9]+)$ ]]; then
+            core="release/${BASH_REMATCH[1]}"
+          elif [[ "$TARGET" == d-compat/* ]]; then
+            exit 1
+          else
+            core=latest
+          fi
+          echo "core=$core" >> "$GITHUB_OUTPUT"
+
+  ci:
+    needs: target
     uses: discourse/.github/.github/workflows/discourse-theme.yml@v1
     with:
-      core_ref: latest
+      core_ref: ${{ needs.target.outputs.core }}
 
   release-2026-7:
+    needs: target
+    if: needs.target.outputs.core == 'latest'
     uses: discourse/.github/.github/workflows/discourse-theme.yml@v1
     with:
       core_ref: release/2026.7
