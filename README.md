@@ -1,4 +1,4 @@
-# Wiblio status update
+# Wiblio Status Update
 
 A standalone Discourse theme component with configurable emoji/text status
 shortcuts and personal frequently used statuses. Supports Foundation and Wiblio
